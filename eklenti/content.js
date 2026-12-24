@@ -2,6 +2,7 @@
   const states = new Map();
   const pageDomain = location.hostname.split(".").slice(-2).join(".");
   const isTikTok = pageDomain === "tiktok.com";
+  const isInstagram = pageDomain === "instagram.com";
   const tiktokPlayers = 'section[data-e2e="feed-video"],[data-e2e="video-player"],[data-e2e="player-container"],[data-e2e="browse-video"],.xgplayer,tiktok-video,tiktok-player,video-player';
   const postSelector = {
     "x.com": 'article,[data-testid="tweet"]',
@@ -15,7 +16,7 @@
   function linksIn(scope, selector) {
     const domain = pageDomain === "twitter.com" ? "x.com" : pageDomain;
     return new Set([...scope.querySelectorAll(selector)].map(anchor => videoLink(anchor.href, location.href))
-      .filter(link => link && new URL(link).hostname.replace(/^www\./, "") === domain));
+      .filter(link => link && new URL(link).hostname.split(".").slice(-2).join(".") === domain));
   }
 
   function linkFor(video) {
@@ -64,7 +65,7 @@
     if (primary && (primary.endsWith("/video/" + id) ||
         !id && !post.matches('[data-e2e="recommend-list-item-container"]'))) return primary;
     const authors = new Set([...post.querySelectorAll('a[href*="/@"]')].map(anchor => {
-      const url = URL.parse(anchor.href);
+      const url = parseUrl(anchor.href);
       return url?.hostname === location.hostname && /^\/@[\w.-]+\/?$/.test(url.pathname)
         ? url.pathname.replace(/\/$/, "") : "";
     }).filter(Boolean));
@@ -94,28 +95,32 @@
       !entries.slice(0, index).some(([inner]) => player.contains(inner) && videoBounds(inner)));
   }
 
-  function videoBounds(video) {
-    if (video.checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) === false) return null;
-    const rect = video.getBoundingClientRect();
-    if (rect.width < 80 || rect.height < 50) return null;
-    let left = Math.max(0, rect.left);
-    let right = Math.min(innerWidth, rect.right);
-    let top = Math.max(0, rect.top);
-    let bottom = Math.min(innerHeight, rect.bottom);
-    for (let ancestor = video.parentElement; ancestor && ancestor !== document.body; ancestor = ancestor.parentElement) {
-      const { overflowX, overflowY, display } = getComputedStyle(ancestor);
-      if (display === "contents" || overflowX === "visible" && overflowY === "visible") continue;
-      const bounds = ancestor.getBoundingClientRect();
-      if (overflowX !== "visible") {
-        left = Math.max(left, bounds.left);
-        right = Math.min(right, bounds.right);
-      }
-      if (overflowY !== "visible") {
-        top = Math.max(top, bounds.top);
-        bottom = Math.min(bottom, bounds.bottom);
-      }
+  function addSeekBar(shadow, video) {
+    const bar = shadow.querySelector(".seek");
+    const slider = bar.querySelector("input");
+    function sync() {
+      const duration = video.duration;
+      const available = Number.isFinite(duration) && duration > 0;
+      bar.hidden = !available;
+      if (!available) return;
+      slider.max = String(duration);
+      slider.value = String(video.currentTime);
+      const time = seconds => Math.floor(seconds / 60) + ":" + String(Math.floor(seconds % 60)).padStart(2, "0");
+      slider.setAttribute("aria-valuetext", time(video.currentTime) + " / " + time(duration));
     }
-    return right - left >= 44 && bottom - top >= 44 ? { right, top } : null;
+    slider.addEventListener("input", () => {
+      if (!Number.isFinite(video.duration)) return;
+      video.currentTime = Math.max(0, Math.min(video.duration, slider.valueAsNumber));
+      sync();
+    });
+    // Keep the site's playback and feed shortcuts from handling slider keys or clicks.
+    for (const type of ["pointerdown", "pointerup", "click", "keydown", "keyup"]) {
+      bar.addEventListener(type, event => event.stopPropagation());
+    }
+    const events = ["loadedmetadata", "durationchange", "timeupdate", "seeked", "emptied"];
+    events.forEach(type => video.addEventListener(type, sync));
+    sync();
+    return () => events.forEach(type => video.removeEventListener(type, sync));
   }
 
   function close() {
@@ -125,11 +130,10 @@
     open = undefined;
   }
 
-  function download(state, quality, report = () => {}) {
+  function download(state, quality) {
     const url = isTikTok ? tiktokLink(state.player) : linkFor(state.video);
     if (!url) {
       state.status.textContent = "Videoyu kendi gönderi sayfasında aç.";
-      report(state.status.textContent);
       return;
     }
     state.busy = true;
@@ -141,11 +145,14 @@
       state.busy = false;
       state.status.textContent = message;
       state.menu.querySelectorAll("button").forEach(button => button.disabled = false);
-      report(message);
     }
     port.onMessage.addListener(result => {
+      if (result.stage) {
+        state.status.textContent = progressText(result);
+        return;
+      }
       completed = true;
-      finish(result.error || "İndirilenler klasörüne kaydedildi.");
+      finish(downloadMessage(result));
       port.disconnect();
     });
     port.onDisconnect.addListener(() => {
@@ -171,23 +178,34 @@
         button:focus-visible { outline:2px solid #3aed99; outline-offset:2px; }
         .menu { position:absolute; right:0; top:34px; width:178px; box-sizing:border-box; padding:8px;
           border:1px solid #ffffff25; border-radius:9px; color:white; background:#17251e; box-shadow:0 4px 14px #0006; }
-        .options { display:flex; gap:6px; }
+        .options { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
         .options button { flex:1; padding:5px 0; border:0; border-radius:5px; background:#e1f6e8; color:#123d25; }
         .options button:disabled { opacity:.6; cursor:wait; }
         .status { font-weight:400; font-size:11px; margin-top:6px; overflow-wrap:anywhere; }
         .status:empty { display:none; }
+        .seek { position:absolute; pointer-events:auto; display:flex; align-items:center; padding:0 7px;
+          height:24px; background:#14251de0; border-radius:6px; }
+        .seek[hidden] { display:none; }
+        .seek input { width:100%; min-width:0; margin:0; accent-color:#35e08c; cursor:pointer; }
+        .seek input:focus-visible { outline:2px solid #fff; outline-offset:2px; }
       </style>
       <button class="toggle" type="button" aria-label="Videoyu indir" aria-expanded="false" title="Videoyu indir">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></svg>
       </button>
       <div class="menu" hidden>
-        <div class="options"><button type="button" data-quality="480">480p</button><button type="button" data-quality="720">720p</button></div>
+        <div class="options"><button type="button" data-quality="480">480p</button><button type="button" data-quality="720">720p</button>
+          <button type="button" data-quality="1080">1080p</button><button type="button" data-quality="0">Orijinal</button></div>
         <div class="status" role="status"></div>
-      </div>`;
+      </div>
+      ${isInstagram ? '<div class="seek" hidden><input type="range" min="0" step="0.1" aria-label="Videoyu ileri veya geri sar"></div>' : ""}`;
     const button = shadow.querySelector(".toggle");
     const menu = shadow.querySelector(".menu");
     const state = { player, video, host, button, menu, status: shadow.querySelector(".status") };
+    if (isInstagram) {
+      state.seekBar = shadow.querySelector(".seek");
+      state.removeSeekBar = addSeekBar(shadow, video);
+    }
     host.addEventListener("click", event => event.stopPropagation());
     button.addEventListener("click", () => {
       if (open === state) {
@@ -211,6 +229,7 @@
     for (const [player, state] of states) {
       if (targets.has(player)) continue;
       if (open === state) close();
+      state.removeSeekBar?.();
       state.host.remove();
       states.delete(player);
     }
@@ -244,6 +263,11 @@
       state.host.style.setProperty("display", "block", "important");
       state.host.style.left = x + "px";
       state.host.style.top = y + "px";
+      if (state.seekBar) {
+        state.seekBar.style.left = (bounds.left + 8 - x) + "px";
+        state.seekBar.style.top = (bounds.bottom - 34 - y) + "px";
+        state.seekBar.style.width = Math.max(0, bounds.right - bounds.left - 56) + "px";
+      }
     }
   }
 
@@ -269,7 +293,7 @@
     }
   });
   if (window === window.top) chrome.runtime.onMessage.addListener((request, sender, respond) => {
-    if (request?.type !== "toolbar-download" || ![480, 720].includes(request.quality)) return;
+    if (request?.type !== "toolbar-video") return;
     const visible = [...states.values()].filter(state => state.host.getBoundingClientRect().width > 0);
     const state = visible.find(state => state === open) || visible.sort((a, b) => {
       const distance = item => {
@@ -278,12 +302,23 @@
       };
       return distance(a) - distance(b);
     })[0];
-    if (!state || state.busy) {
-      respond({ message: state ? "Bu video zaten indiriliyor." : "Bu sekmede görünür bir video bulunamadı." });
+    if (!state) {
+      respond(null);
       return;
     }
-    download(state, request.quality, message => respond({ message }));
-    return true;
+    const url = isTikTok ? tiktokLink(state.player) : linkFor(state.video);
+    const samePage = url && videoLink(location.href) === url;
+    const title = samePage && document.querySelector('meta[property="og:title"]')?.content ||
+      state.player.closest("article")?.querySelector('[data-e2e="video-desc"],[data-testid="tweetText"]')?.textContent ||
+      (samePage ? document.title : "");
+    respond({
+      url,
+      title: title.trim().slice(0, 200),
+      thumbnail: state.video?.poster || (samePage ? document.querySelector('meta[property="og:image"]')?.content : ""),
+      duration: state.video?.duration,
+      vertical: state.video?.videoWidth ? state.video.videoHeight > state.video.videoWidth :
+        state.player.clientHeight > state.player.clientWidth
+    });
   });
   setInterval(schedule, 1000);
   schedule();

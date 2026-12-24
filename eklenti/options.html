@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<title>Reva Video Downloader · Hız ayarları</title>
+<link rel="stylesheet" href="options.css">
+<header>
+  <img src="icons/reva-48.png" alt="">
+  <nav role="tablist">
+    <button role="tab" id="tab-settings" aria-controls="settings" aria-selected="true">Ayarlar</button>
+    <button role="tab" id="tab-advanced" aria-controls="advanced" aria-selected="false">Gelişmiş</button>
+    <button role="tab" id="tab-faq" aria-controls="faq" aria-selected="false">SSS</button>
+  </nav>
+  <span id="message" role="status"></span>
+  <button id="restore">Varsayılana dön</button>
+  <button id="save" class="primary">Kaydet</button>
+</header>
+<main>
+  <section id="settings" role="tabpanel" aria-labelledby="tab-settings">
+    <h2>Kısayollar</h2>
+    <div id="shortcuts"></div>
+    <button id="add-shortcut" class="primary">Yeni ekle</button>
+    <h2>Tercihler</h2>
+    <label class="option"><span><strong>Hız kontrolü açık</strong>Bütün sitelerdeki videolarda çalışır.</span><input type="checkbox" data-setting="enabled"></label>
+    <label class="option"><span><strong>Ses desteği</strong>Hız kontrolünü ses oynatıcılarında da göster.</span><input type="checkbox" data-setting="audio"></label>
+    <label class="option"><span><strong>Oynatma hızını hatırla</strong>Son kullanılan hızı yeni videolara da uygula.</span><input type="checkbox" data-setting="remember"></label>
+    <label class="option"><span><strong>Göstergeyi baştan gizle</strong>Kısayolla açılana kadar gizli kalır. Hız değişince kısa süre görünür.</span><input type="checkbox" data-setting="hidden"></label>
+    <label class="option"><span><strong>Kısayollar yalnızca bana ait</strong>Mümkünse sitenin aynı tuşları kullanmasını engelle. YouTube'da M ve J tuşları çakışıyorsa aç.</span><input type="checkbox" data-setting="exclusive"></label>
+  </section>
+  <section id="advanced" role="tabpanel" aria-labelledby="tab-advanced" hidden>
+    <label class="option"><span><strong>Gösterge opaklığı</strong>0 tamamen saydam, 1 tamamen opak. Varsayılan: 0.3</span><input type="number" data-setting="opacity" min="0" max="1" step="0.1" required></label>
+    <label class="option"><span><strong>Gösterge boyutu</strong>Hız yazısı ve düğmeler için piksel. Varsayılan: 14</span><input type="number" data-setting="size" min="8" max="48" step="1" required></label>
+    <h2>Site kuralları</h2>
+    <p>Alan adı veya düzenli ifade yaz, örneğin <code>/\.edu$/i</code>. "Kapat" o sitede hız kontrolünü durdurur. Hız yazarsan o sitedeki videolar bu hızla başlar.</p>
+    <div class="rule head"><span>Site</span><span>Kapat</span><span>Hız</span><span></span></div>
+    <div id="rules"></div>
+    <button id="add-rule" class="primary">Site kuralı ekle</button>
+    <h2>Özel CSS</h2>
+    <p>Göstergenin yerini değiştirmek için kural yaz.</p>
+    <textarea data-setting="css" spellcheck="false" rows="9" aria-label="Özel CSS" placeholder='/* Her yerde */
+reva-speed { margin-top: 50px !important; }
+
+/* Tek sitede */
+reva-speed[data-site="example.com"] {
+  display: none !important;
+}'></textarea>
+  </section>
+  <section id="faq" role="tabpanel" aria-labelledby="tab-faq" hidden>
+    <h2>Kısayollar çalışmıyor</h2>
+    <p>Eklentiyi kurduktan veya güncelledikten sonra açık sekmeleri yenile. Video sayfaya gömülüyse önce videoya bir kez tıkla. Yazı alanındayken kısayollar bilerek çalışmaz.</p>
+    <h2>Hız iki kat değişiyor</h2>
+    <p>Video Speed Controller da açıksa iki eklenti aynı tuşa cevap verir. Birini kapat.</p>
+    <h2>R ve G tuşlarına ikinci kez basınca ne olur?</h2>
+    <p>Önceki hıza döner.</p>
+    <h2>Netflix'te ileri ve geri sarma neden yok?</h2>
+    <p>Netflix, konumu başka bir eklenti değiştirince hata veriyor. Hız orada da değişir. Sarmak için Netflix'in ok tuşlarını kullan.</p>
+    <h2>Ses yükseltici nerede?</h2>
+    <p>Tarayıcı araç çubuğundaki eklenti simgesine tıkla. Ayar, o anda açık olan sekmeye uygulanır.</p>
+  </section>
+</main>
+<script src="settings.js"></script>
+<script src="options.js"></script>
+</html>

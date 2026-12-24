@@ -6,14 +6,26 @@ const rules = [
   { domain: "tiktok.com", path: /^\/@[\w.-]+\/video\/\d+\/?$/ }
 ];
 
-function videoLink(value, base) {
-  let url;
+function parseUrl(value, base) {
   try {
-    url = new URL(value, base);
+    return new URL(value, base);
   } catch {
     return null;
   }
-  if (url.protocol !== "https:" || url.username || url.password || url.port) return null;
+}
+
+function videoLink(value, base) {
+  const url = parseUrl(value, base);
+  if (url?.protocol !== "https:" || url.username || url.password || url.port) return null;
+  if (url.hostname === "youtu.be" && /^\/[\w-]{11}\/?$/.test(url.pathname)) {
+    return "https://www.youtube.com/watch?v=" + url.pathname.slice(1, 12);
+  }
+  if (["vm.tiktok.com", "vt.tiktok.com"].includes(url.hostname) && /^\/[A-Za-z0-9]+\/?$/.test(url.pathname)) {
+    return "https://" + url.hostname + url.pathname.replace(/\/$/, "");
+  }
+  if (["www.tiktok.com", "tiktok.com"].includes(url.hostname) && /^\/t\/[A-Za-z0-9]+\/?$/.test(url.pathname)) {
+    return "https://www.tiktok.com" + url.pathname.replace(/\/$/, "");
+  }
   const site = rules.find(({ domain }) => url.hostname === domain || url.hostname.endsWith("." + domain));
   if (!site) return null;
   const id = url.searchParams.get("v");

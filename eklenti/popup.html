@@ -2,23 +2,59 @@
 <html lang="tr">
 <meta charset="utf-8">
 <title>Reva Video Downloader</title>
-<style>
-  body { box-sizing:border-box; width:248px; margin:0; padding:14px; background:#f2faf5; color:#123b28; font:14px system-ui,sans-serif; }
-  header { display:flex; align-items:center; gap:8px; margin-bottom:12px; font-weight:700; }
-  img { width:26px; height:26px; }
-  .options { display:flex; gap:8px; }
-  button { flex:1; padding:8px 4px; border:0; border-radius:7px; background:#087b42; color:#fff; font:600 13px system-ui,sans-serif; cursor:pointer; }
-  button:hover { background:#056438; }
-  button:focus-visible { outline:2px solid #0b5130; outline-offset:2px; }
-  button:disabled { opacity:.65; cursor:wait; }
-  #status { margin:10px 0 0; overflow-wrap:anywhere; font-size:12px; }
-  #status:empty { display:none; }
-</style>
+<link rel="stylesheet" href="popup.css">
 <header><img src="icons/reva-48.png" alt="">Reva Video Downloader</header>
-<div class="options">
-  <button type="button" data-quality="480">480p indir</button>
-  <button type="button" data-quality="720">720p indir</button>
+<section id="preview" hidden>
+  <img id="thumbnail" alt="" referrerpolicy="no-referrer" hidden>
+  <div><strong id="title"></strong><div id="duration"></div></div>
+</section>
+<label for="url">Video bağlantısı</label>
+<div class="row"><input id="url" type="url" placeholder="Bağlantıyı yapıştır"><button id="inspect" class="secondary">Önizle</button></div>
+<button id="quick" class="primary">720p indir</button>
+<div class="qualities">
+  <button data-quality="480">480p</button><button data-quality="720">720p</button>
+  <button data-quality="1080">1080p</button><button data-quality="0">Orijinal</button>
 </div>
+<progress id="progress" max="100" hidden aria-label="İndirme ilerlemesi"></progress>
 <p id="status" role="status"></p>
+<section id="volume" aria-label="Ses yükseltici">
+  <div class="heading"><strong>Ses yükseltici</strong><output id="volume-value" for="volume-slider">%100</output></div>
+  <input id="volume-slider" type="range" min="0" max="600" step="5" value="100" aria-label="Bu sekmenin sesi">
+  <div class="scale"><span>%0</span><span>%600</span></div>
+  <div class="row modes">
+    <button data-mode="default" aria-pressed="true">Normal</button><button data-mode="voice" aria-pressed="false">Konuşma</button>
+    <button data-mode="bass" aria-pressed="false">Bas</button>
+  </div>
+  <button id="volume-reset" disabled>%100'e sıfırla</button>
+  <p id="volume-status" role="status"></p>
+  <ul id="playing"></ul>
+</section>
+<section id="speed">
+  <label class="check"><input id="speed-enabled" type="checkbox">Video hız kontrolü</label>
+  <button id="speed-options">Kısayollar ve ayarlar</button>
+</section>
+<section id="page-dark">
+  <label class="check"><input id="page-dark-enabled" type="checkbox">Beyaz sayfaları karart</label>
+  <label class="check" id="page-dark-site"><input id="page-dark-off" type="checkbox"><span>Bu sitede karartma</span></label>
+</section>
+<details>
+  <summary>İndirme geçmişi</summary>
+  <ol id="history"></ol>
+</details>
+<details>
+  <summary>Ayarlar</summary>
+  <label for="default-quality">Varsayılan kalite</label>
+  <select id="default-quality">
+    <option value="480">480p</option><option value="720">720p</option>
+    <option value="1080">1080p</option><option value="0">Orijinal</option>
+  </select>
+  <label class="check"><input id="dark" type="checkbox">Bu menüde karanlık mod</label>
+  <label class="check"><input id="invert-wheel" type="checkbox">Ses çubuğunda fare tekerleğini ters çevir</label>
+  <button id="update" class="secondary">İndirme yardımcısını güncelle</button>
+</details>
+<script src="links.js"></script>
+<script src="status.js"></script>
+<script src="settings.js"></script>
 <script src="popup.js"></script>
+<script src="popup-tools.js"></script>
 </html>

@@ -1,22 +1,38 @@
-﻿REVA VIDEO DOWNLOADER
-Windows 10/11 · Brave, Chrome ve Edge · x64 veya ARM64
+# Reva Video Downloader 2.2.0
 
-1. ZIP dosyasını bir klasöre çıkar.
-2. Kur.cmd dosyasına çift tıkla ve “Yardımcı kuruldu” mesajını bekle.
-   Yönetici izni gerekmez. Kurulum, yt-dlp, FFmpeg ve Deno'yu GitHub'dan
-   indirip SHA-256 özetlerini doğrular. İlk kurulum birkaç dakika sürebilir.
-3. Brave'de brave://extensions, Chrome'da chrome://extensions veya Edge'de edge://extensions adresini aç.
-4. Geliştirici modu'nu aç. “Paketlenmemiş öğe yükle” ile paketin içindeki
-   eklenti klasörünü seç.
-5. Açık video sayfasını yenile. Videonun sağ üstündeki yeşil düğmeden
-   480p veya 720p'yi seç. MP4 dosyası Windows'un İndirilenler klasörüne yazılır.
+Windows'ta Brave, Chrome ve Edge için YouTube, X, Instagram ve TikTok video indirici. Videonun sağ üst köşesindeki yeşil düğmeyi veya tarayıcı araç çubuğundaki menüyü kullan.
 
-Akışta bir videonun bağlantısı belirlenemezse videonun kendi gönderi sayfasını
-aç. Seçenekler üst kalite sınırıdır. Kaynak daha düşük çözünürlükteyse dosya
-büyütülmez. Dikey videolarda sınır kısa kenara uygulanır.
+## Sürüm 2.2
 
-Dört platformda herkese açık ve indirme iznin olan videolar için tasarlandı.
-Giriş isteyen, korumalı veya platformun engellediği videolar indirilemeyebilir.
-Platform değişikliklerinden sonra Kur.cmd güncel indirme araçlarını kurar.
-Eklenti, tarayıcı çerezlerini yerel yardımcıya göndermez.
+- **Beyaz sayfaları karart.** Eklenti menüsünden açılır. Yalnızca beyaz sayfaları karartır; koyu sitelere, fotoğraflara ve videolara dokunmaz. Karartınca okunmayan yazı kalırsa o sayfayı eski haline döndürür. İstemediğin siteyi aynı menüden kapatabilirsin. [Dark Reader](https://github.com/darkreader/darkreader) motorunu kullanır (MIT lisansı).
+
+## Sürüm 2.1
+
+- **WhatsApp ve Discord uyumlu MP4.** Bütün indirmeler H.264 görüntü ve AAC ses ile kaydedilir. Kaynak zaten uyumluysa kalite kaybı olmadan kopyalanır, değilse dönüştürülür. 1080p üstünde varsa ekran kartı kullanılır. WhatsApp ve Discord'un dosya boyutu sınırları yine geçerlidir; küçük dosya için 480p veya 720p seç.
+- **Video hız kontrolü.** Bütün sitelerdeki videolarda çalışır. Kısayollar: S yavaşlat, D hızlandır, Z geri sar, X ileri sar, R sıfırla, G tercih edilen hız, V göstergeyi gizle, M işaret koy, J işarete git. Tuşlar, site kuralları ve görünüm **Kısayollar ve ayarlar** sayfasından değişir.
+- **Ses yükseltici.** Açık sekmenin sesini %0 ile %600 arasında ayarlar. Konuşma ve bas modları vardır. Yüksek ses kulaklığa ve işitmeye zarar verebilir; yavaş yavaş artır.
+- Karanlık mod.
+- Instagram'da gönderi karanlık ekranda takılırsa yaklaşık 5 saniye sonra kendiliğinden yeniden açılır.
+
+Video Speed Controller veya Volume Master kuruluysa çakışmamaları için kapat.
+
+## Sürüm 2
+
+- Instagram gönderileri ve Reels videolarında alt zaman çubuğuyla ileri veya geri sarma.
+
+- 480p, 720p, 1080p ve Orijinal çözünürlük seçenekleri. Orijinal seçeneği mevcut en yüksek çözünürlüğü seçer ve MP4 olarak kaydeder. Daha düşük çözünürlükteki kaynak büyütülmez.
+- İndirme yüzdesi, süre tahmini ve MP4 hazırlama durumu. Video ve ses ayrı akışlarsa yüzde her akış için ayrı gösterilebilir.
+- Açık videonun önizlemesi. Bir bağlantı yapıştırınca **Önizle** düğmesiyle başlığı, kapağı ve süreyi sorgulayabilirsin.
+- Son 30 indirme, dosyayı açma ve klasörde gösterme. Geçmiş bu tarayıcı profilinde tutulur.
+- Varsayılan kalite ve bu kaliteyle tek tıklama indirme.
+- **Ayarlar → İndirme yardımcısını güncelle** düğmesi yt-dlp'yi günceller. Windows yardımcısının kendisini, FFmpeg'i ve Deno'yu yeniden kurmak için **Kur.cmd** kullanılır.
+
+## Kurulum ve yükseltme
+
+1. ZIP dosyasını çıkar ve içindeki **Kur.cmd** dosyasını çalıştır. Önceki bir sürüm kuruluysa da bu paketteki Kur.cmd dosyasını çalıştır. Kurulum için internet bağlantısı gerekir. Kurulum yt-dlp, Deno ve FFmpeg'i GitHub'dan indirir ve SHA-256 özetlerini doğrular. Kurulumun tamamlandığı mesajı görünene kadar pencereyi açık tut.
+2. Brave'de brave://extensions, Chrome'da chrome://extensions veya Edge'de edge://extensions sayfasını aç.
+3. **Geliştirici modu → Paketlenmemiş öğe yükle** üzerinden bu paketteki **eklenti** klasörünü seç. Aynı klasörde güncelliyorsan eklenti kartındaki **Yeniden yükle** düğmesini kullan. Yeni klasörden yüklemek için tarayıcı eski kopyanın kaldırılmasını isteyebilir. Eklentiyi kaldırmak bu tarayıcı profilindeki indirme geçmişini ve ayarları silebilir.
+4. Açık sekmeleri yenile. Hız kontrolü bütün sitelerde çalıştığı için tarayıcı tüm sitelere erişim izni gösterir. Tamamlanan MP4 dosyaları Windows'un İndirilenler klasörüne kaydedilir.
+
+Herkese açık ve indirme iznin olan videoları kullan. Giriş gerektiren veya korumalı içeriklerde indirme başarısız olabilir.
 
